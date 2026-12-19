@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<script>(function(){try{var t=localStorage.getItem("sinop-theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project SINOP | ICT Management</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo">S</div>
+      <h1>Project SINOP</h1>
+      <p>ICT Property Management</p>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-tab="inventory" onclick="switchTab('inventory')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        Inventory
+      </button>
+      <button class="nav-item" data-tab="borrowers" onclick="switchTab('borrowers')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Borrowers
+      </button>
+      <button class="nav-item" data-tab="admin" onclick="switchTab('admin')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Admin
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      Alangilan Senior High School<br>NASH TDP &amp; PDI Phase 2
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <div>
+          <h2 id="pageTitle">Dashboard</h2>
+          <p id="pageSubtitle" style="color:var(--muted);font-size:0.88rem;margin-top:2px;font-weight:500;">Overview of ICT inventory and borrowing activity</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="datebox">
+          <span class="live-dot"></span>
+          <span id="lastUpdate">—</span>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
+        <button class="btn btn-primary btn-sm" onclick="refreshAll()">↻ Refresh data</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- DASHBOARD -->
+      <section id="tab-dashboard" class="section active">
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="icon" style="background:#dbeafe;color:#1e40af;">📦</div>
+            <div class="label">Total Items</div>
+            <div class="value" style="color:#1e40af;" id="sumTotal">—</div>
+            <div class="sub">All ICT equipment</div>
+            <div class="accent" style="background:#2563eb;"></div>
+          </div>
+          <div class="summary-card">
+            <div class="icon" style="background:#d1fae5;color:#065f46;">✓</div>
+            <div class="label">Available</div>
+            <div class="value" style="color:#059669;" id="sumAvailable">—</div>
+            <div class="sub">Ready to borrow</div>
+            <div class="accent" style="background:#059669;"></div>
+          </div>
+          <div class="summary-card">
+            <div class="icon" style="background:#fef3c7;color:#92400e;">↗</div>
+            <div class="label">Borrowed</div>
+            <div class="value" style="color:#d97706;" id="sumBorrowed">—</div>
+            <div class="sub">Currently out</div>
+            <div class="accent" style="background:#d97706;"></div>
+          </div>
+          <div class="summary-card">
+            <div class="icon" style="background:#ede9fe;color:#5b21b6;">👥</div>
+            <div class="label">Active Borrows</div>
+            <div class="value" style="color:#7c3aed;" id="sumActive">—</div>
+            <div class="sub">Open transactions</div>
+            <div class="accent" style="background:#7c3aed;"></div>
+          </div>
+          <div class="summary-card">
+            <div class="icon" style="background:#fee2e2;color:#991b1b;">🔧</div>
+            <div class="label">Open Maintenance</div>
+            <div class="value" style="color:#dc2626;" id="sumMaint">—</div>
+            <div class="sub">Room reports pending</div>
+            <div class="accent" style="background:#dc2626;"></div>
+          </div>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Available vs Borrowed</h3>
+            <div class="chart-wrap"><canvas id="chartPie"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Items by Category</h3>
+            <div class="chart-wrap"><canvas id="chartBar"></canvas></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3>Recent Transactions</h3></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th><th>Type</th><th>Item</th>
+                  <th style="text-align:center;">Qty</th><th>Borrower</th><th>Status</th>
+                  <th style="text-align:center;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="dashTxBody"><tr><td colspan="7" class="empty-state">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3>Room-based Maintenance Reports</h3></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th><th>Room</th><th>Issue</th><th>Priority</th>
+                  <th>Reporter</th><th>Status</th><th style="text-align:center;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="dashMntBody"><tr><td colspan="7" class="empty-state">No maintenance reports yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- INVENTORY -->
+      <section id="tab-inventory" class="section">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>ICT Equipment Inventory</h3>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button class="btn btn-success btn-sm" onclick="openBorrowModal()">+ Borrow</button>
+              <button class="btn btn-warning btn-sm" onclick="openReturnModal()">↩ Return</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Item Name</th><th>Category</th>
+                  <th style="text-align:center;">Total</th>
+                  <th style="text-align:center;">Available</th>
+                  <th style="text-align:center;">Borrowed</th>
+                  <th>Location</th>
+                  <th style="text-align:center;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="invBody"><tr><td colspan="8" class="empty-state">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- BORROWERS (search by name) -->
+      <section id="tab-borrowers" class="section">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Borrowers &amp; Returns</h3>
+            <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+              <div style="display:flex;gap:0.25rem;background:#f1f5f9;padding:0.2rem;border-radius:8px;">
+                <button type="button" class="btn btn-sm filter-btn active-filter" data-filter="active" onclick="setBorrowerFilter('active')" style="background:#2563eb;color:#fff;">Active</button>
+                <button type="button" class="btn btn-sm filter-btn" data-filter="returned" onclick="setBorrowerFilter('returned')" style="background:transparent;color:#475569;">Returned</button>
+                <button type="button" class="btn btn-sm filter-btn" data-filter="all" onclick="setBorrowerFilter('all')" style="background:transparent;color:#475569;">All</button>
+              </div>
+              <input type="text" id="borrowerSearch" placeholder="Search by name..." style="max-width:220px;padding:0.45rem 0.75rem;" oninput="filterBorrowers()">
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Borrower</th><th>Role / Dept</th><th>Item</th>
+                  <th style="text-align:center;">Qty</th><th>Purpose</th><th>Date</th>
+                  <th>Status</th><th>TX ID</th><th style="text-align:center;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="borrowerBody"><tr><td colspan="9" class="empty-state">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN -->
+      <section id="tab-admin" class="section">
+        <div class="panel">
+          <div class="panel-header"><h3>Add / Update Inventory Item</h3></div>
+          <div style="padding:1.25rem;">
+            <form id="itemForm" class="form-grid">
+              <div class="form-group">
+                <label>Item ID (blank = auto)</label>
+                <input type="text" id="itemIdField" placeholder="e.g. TAB-003">
+              </div>
+              <div class="form-group">
+                <label>Name *</label>
+                <input type="text" id="itemName" required placeholder="e.g. Android Tablet">
+              </div>
+              <div class="form-group">
+                <label>Category</label>
+                <input type="text" id="itemCategory" value="Tablet">
+              </div>
+              <div class="form-group">
+                <label>Total Quantity *</label>
+                <input type="number" id="itemTotal" min="1" value="1" required>
+              </div>
+              <div class="form-group">
+                <label>Currently Available</label>
+                <input type="number" id="itemAvailable" min="0" placeholder="Defaults to total">
+              </div>
+              <div class="form-group">
+                <label>Location</label>
+                <input type="text" id="itemLocation" value="ICT Laboratory">
+              </div>
+              <div style="grid-column:1/-1;">
+                <button type="submit" class="btn btn-dark">Save Item</button>
+              </div>
+            </form>
+            <div id="adminMsg" class="msg"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h3>QR Code – Borrow Form</h3></div>
+          <div style="padding:1.25rem;">
+            <p style="font-size:0.85rem;color:#64748b;margin-bottom:1rem;">
+              I-print at i-post sa Faculty Room, ICT Lab, at Supply Office. Kapag ni-scan, may pipiliin: <strong>Borrow</strong> o <strong>Return</strong>. Kapag nag-fill up, automatic makikita sa Dashboard at Borrowers tab.
+            </p>
+            <div class="qr-box">
+              <img id="mainQr" alt="QR" src="">
+              <div style="flex:1;min-width:200px;">
+                <label>Borrow Form URL</label>
+                <input type="text" id="borrowUrl" readonly style="background:#f8fafc;font-family:monospace;font-size:0.8rem;margin-bottom:0.5rem;">
+                <button class="btn btn-primary btn-sm" onclick="copyUrl()">Copy URL</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- BORROW MODAL: Name first, then item -->
+  <div class="modal-overlay" id="borrowModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Borrow Equipment</h3>
+        <button class="modal-close" onclick="closeModal('borrowModal')">&times;</button>
+      </div>
+      <form id="borrowForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Your Full Name *</label>
+            <input type="text" id="borrowerName" required placeholder="e.g. Juan Dela Cruz" autocomplete="name">
+          </div>
+          <div class="form-grid" style="margin-bottom:0.9rem;">
+            <div class="form-group">
+              <label>Role</label>
+              <select id="borrowerRole">
+                <option>Teacher</option><option>Student</option><option>Staff</option><option>Admin</option><option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Department / Grade</label>
+              <input type="text" id="borrowerDept" placeholder="e.g. Grade 11 STEM">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>What are you borrowing? *</label>
+            <select id="borrowItemId" required>
+              <option value="">— Select equipment —</option>
+            </select>
+            <p id="borrowHint" style="font-size:0.75rem;color:#64748b;margin-top:0.25rem;"></p>
+          </div>
+          <div class="form-group">
+            <label>Quantity *</label>
+            <input type="number" id="borrowQty" min="1" value="1" required>
+          </div>
+          <div class="form-group">
+            <label>Purpose</label>
+            <input type="text" id="borrowPurpose" placeholder="e.g. Class presentation">
+          </div>
+          <div class="form-group">
+            <label>Contact (optional)</label>
+            <input type="text" id="borrowContact" placeholder="Mobile or email">
+          </div>
+          <div id="borrowMsg" class="msg"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('borrowModal')">Cancel</button>
+          <button type="submit" class="btn btn-success" id="borrowBtn">Submit Borrow</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- RETURN MODAL: Name first, then select active borrow -->
+  <div class="modal-overlay" id="returnModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Return Equipment</h3>
+        <button class="modal-close" onclick="closeModal('returnModal')">&times;</button>
+      </div>
+      <form id="returnForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Your Full Name *</label>
+            <input type="text" id="returnName" required placeholder="Type your name to find your borrows" oninput="searchActiveBorrows()">
+          </div>
+          <div class="form-group">
+            <label>Your Active Borrows</label>
+            <div id="activeList" class="active-list">
+              <div class="empty-state" style="padding:1rem;font-size:0.8rem;">Type your name above</div>
+            </div>
+          </div>
+          <input type="hidden" id="returnTxId">
+          <input type="hidden" id="returnItemId">
+          <div class="form-group">
+            <label>Quantity Returning *</label>
+            <input type="number" id="returnQty" min="1" value="1" required>
+          </div>
+          <div class="form-group">
+            <label>Condition *</label>
+            <select id="returnCondition" required>
+              <option value="Good">Good / Fully Functional</option>
+              <option value="Minor Issues">Minor Issues</option>
+              <option value="Needs Repair">Needs Repair</option>
+              <option value="Damaged">Damaged / Unserviceable</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea id="returnNotes" rows="2" placeholder="Any issues found..."></textarea>
+          </div>
+          <div id="returnMsg" class="msg"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('returnModal')">Cancel</button>
+          <button type="submit" class="btn btn-warning" id="returnBtn">Confirm Return</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

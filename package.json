@@ -1,0 +1,14 @@
+{
+  "name": "project-sinop",
+  "version": "1.0.0",
+  "description": "Project SINOP - ICT Property Borrowing & Inventory System for Alangilan Senior High School",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["sinop", "inventory", "ict", "school"],
+  "license": "MIT"
+}

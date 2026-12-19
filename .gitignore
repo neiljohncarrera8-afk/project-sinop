@@ -1,0 +1,9 @@
+node_modules/
+data/*.json
+*.log
+*.pid
+.DS_Store
+.env
+.env.*
+qr/*.png
+.vscode/

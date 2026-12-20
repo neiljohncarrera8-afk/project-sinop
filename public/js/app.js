@@ -51,11 +51,13 @@ function switchTab(tab) {
   if (section) section.classList.add('active');
   const nav = document.querySelector(`.nav-item[data-tab="${tab}"]`);
   if (nav) nav.classList.add('active');
-  const titles = { dashboard: 'Dashboard', inventory: 'Inventory', borrowers: 'Borrowers', admin: 'Admin' };
+  const titles = { dashboard: 'Dashboard', inventory: 'Inventory', borrowers: 'Borrowers', properties: 'School Properties',
+    admin: 'Admin' };
   const subtitles = {
     dashboard: 'Overview of ICT inventory and borrowing activity',
     inventory: 'All school ICT equipment and stock levels',
     borrowers: 'Who borrowed, what they took, and who already returned',
+    properties: '2026 Grade 11, Grade 12 classroom properties & clinic inventory',
     admin: 'Manage inventory items and QR portal link'
   };
   document.getElementById('pageTitle').textContent = titles[tab] || tab;
@@ -64,6 +66,7 @@ function switchTab(tab) {
   closeSidebar();
   if (tab === 'dashboard' || tab === 'inventory' || tab === 'borrowers') loadData();
   if (tab === 'admin') setupQr();
+  if (tab === 'properties') renderSchoolProperties();
   setTimeout(bindSpotlights, 80);
 }
 
@@ -800,3 +803,66 @@ function copyUrl() {
     document.execCommand('copy'); alert('URL copied!');
   });
 }
+
+
+/* ========== SCHOOL PROPERTIES (static 2026 inventory) ========== */
+let propView = 'g11';
+
+function setPropView(view) {
+  propView = view;
+  document.querySelectorAll('.prop-filter').forEach(btn => {
+    const on = btn.dataset.prop === view;
+    btn.style.background = on ? '#2563eb' : 'transparent';
+    btn.style.color = on ? '#fff' : '';
+    btn.classList.toggle('active-filter', on);
+  });
+  document.getElementById('propViewG11').style.display = view === 'g11' ? 'block' : 'none';
+  document.getElementById('propViewG12').style.display = view === 'g12' ? 'block' : 'none';
+  document.getElementById('propViewClinic').style.display = view === 'clinic' ? 'block' : 'none';
+  renderSchoolProperties();
+}
+
+function cell(v) {
+  if (v === null || v === undefined || v === '') return '<span style="color:#94a3b8;">—</span>';
+  return v;
+}
+
+function renderSectionRows(list) {
+  return list.map(r => `<tr>
+    <td style="font-weight:600;white-space:nowrap;">${r.section}</td>
+    <td style="text-align:center;">${r.male}</td>
+    <td style="text-align:center;">${r.female}</td>
+    <td style="text-align:center;font-weight:700;">${r.total}</td>
+    <td style="font-size:0.82rem;">${r.adviser}</td>
+    <td style="font-size:0.8rem;color:#64748b;white-space:nowrap;">${r.room}</td>
+    <td style="text-align:center;">${cell(r.teacherTable)}</td>
+    <td style="text-align:center;">${cell(r.teacherChair)}</td>
+    <td style="text-align:center;">${cell(r.learnerChair)}</td>
+    <td style="text-align:center;">${cell(r.learnerDesk)}</td>
+    <td style="text-align:center;">${cell(r.electricFan)}</td>
+    <td style="text-align:center;">${cell(r.whiteBoard)}</td>
+    <td style="text-align:center;">${cell(r.greenBoard)}</td>
+    <td style="text-align:center;">${cell(r.fluorescentLamp)}</td>
+    <td style="text-align:center;">${cell(r.tv)}</td>
+  </tr>`).join('');
+}
+
+function renderSchoolProperties() {
+  const data = window.SCHOOL_PROPERTIES;
+  if (!data) return;
+  const g11 = document.getElementById('propG11Body');
+  const g12 = document.getElementById('propG12Body');
+  if (g11) g11.innerHTML = renderSectionRows(data.grade11);
+  if (g12) g12.innerHTML = renderSectionRows(data.grade12);
+
+  const eq = document.getElementById('clinicEquipBody');
+  const med = document.getElementById('clinicMedBody');
+  const sup = document.getElementById('clinicSupplyBody');
+  if (eq) eq.innerHTML = data.clinic.equipment.map(i =>
+    `<tr><td>${i.name}</td><td style="text-align:center;font-weight:600;">${i.qty}</td></tr>`).join('');
+  if (med) med.innerHTML = data.clinic.medicine.map(i =>
+    `<tr><td>${i.name}</td><td style="text-align:center;font-weight:600;">${i.qty}</td></tr>`).join('');
+  if (sup) sup.innerHTML = data.clinic.supply.map(i =>
+    `<tr><td>${i.name}</td><td style="text-align:center;font-weight:600;">${i.qty}</td></tr>`).join('');
+}
+

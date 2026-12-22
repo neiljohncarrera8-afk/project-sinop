@@ -33,6 +33,7 @@ function broadcastUpdate(reason) {
 
 // Default sample ICT inventory (customize as needed)
 const DEFAULT_INVENTORY = [
+  // ICT
   { id: 'TAB-001', name: 'Android Tablet (Lenovo)', category: 'Tablet', total: 20, available: 18, location: 'ICT Laboratory', qrCode: 'TAB-001' },
   { id: 'TAB-002', name: 'iPad (10th Gen)', category: 'Tablet', total: 10, available: 8, location: 'ICT Laboratory', qrCode: 'TAB-002' },
   { id: 'LAP-001', name: 'Laptop (Acer Aspire)', category: 'Laptop', total: 15, available: 12, location: 'ICT Laboratory', qrCode: 'LAP-001' },
@@ -40,7 +41,20 @@ const DEFAULT_INVENTORY = [
   { id: 'PRJ-001', name: 'Projector (Epson)', category: 'Projector', total: 6, available: 5, location: 'Supply Office', qrCode: 'PRJ-001' },
   { id: 'SPK-001', name: 'Bluetooth Speaker', category: 'Audio', total: 12, available: 10, location: 'ICT Laboratory', qrCode: 'SPK-001' },
   { id: 'CAM-001', name: 'Document Camera', category: 'Camera', total: 4, available: 3, location: 'ICT Laboratory', qrCode: 'CAM-001' },
-  { id: 'CHR-001', name: 'Charging Cart (Tablet)', category: 'Accessory', total: 3, available: 3, location: 'ICT Laboratory', qrCode: 'CHR-001' }
+  { id: 'CHR-001', name: 'Charging Cart (Tablet)', category: 'Accessory', total: 3, available: 3, location: 'ICT Laboratory', qrCode: 'CHR-001' },
+  // Cleaning materials
+  { id: 'CLN-001', name: 'Floor Wax', category: 'Cleaning', total: 10, available: 10, location: 'Supply Office', qrCode: 'CLN-001' },
+  { id: 'CLN-002', name: 'Dust Pan', category: 'Cleaning', total: 15, available: 15, location: 'Supply Office', qrCode: 'CLN-002' },
+  { id: 'CLN-003', name: 'Walis Tambo (Soft Broom)', category: 'Cleaning', total: 20, available: 20, location: 'Supply Office', qrCode: 'CLN-003' },
+  { id: 'CLN-004', name: 'Walis Tingting (Stick Broom)', category: 'Cleaning', total: 20, available: 20, location: 'Supply Office', qrCode: 'CLN-004' },
+  { id: 'CLN-005', name: 'Toilet Bowl Cleaner (Domex / Zonrox Toilet)', category: 'Cleaning', total: 12, available: 12, location: 'Supply Office', qrCode: 'CLN-005' },
+  { id: 'CLN-006', name: 'Disinfectant Bleach (Zonrox)', category: 'Cleaning', total: 8, available: 8, location: 'Supply Office', qrCode: 'CLN-006' },
+  { id: 'CLN-007', name: 'Mop / Lampaso', category: 'Cleaning', total: 12, available: 12, location: 'Supply Office', qrCode: 'CLN-007' },
+  { id: 'CLN-008', name: 'Rag / Basahan', category: 'Cleaning', total: 30, available: 30, location: 'Supply Office', qrCode: 'CLN-008' },
+  { id: 'CLN-009', name: 'Trash Bag / Plastic Basura', category: 'Cleaning', total: 50, available: 50, location: 'Supply Office', qrCode: 'CLN-009' },
+  { id: 'CLN-010', name: 'Glass Cleaner (Joy Glass / Mr. Muscle Glass)', category: 'Cleaning', total: 8, available: 8, location: 'Supply Office', qrCode: 'CLN-010' },
+  { id: 'CLN-011', name: 'Hand Soap / Dishwashing Liquid', category: 'Cleaning', total: 15, available: 15, location: 'Supply Office', qrCode: 'CLN-011' },
+  { id: 'CLN-012', name: 'Scrub Brush / Bathroom Brush', category: 'Cleaning', total: 10, available: 10, location: 'Supply Office', qrCode: 'CLN-012' }
 ];
 
 function loadJSON(file, defaultValue) {
@@ -61,6 +75,25 @@ function saveJSON(file, data) {
 // Initialize data if missing
 if (!fs.existsSync(INVENTORY_FILE)) {
   saveJSON(INVENTORY_FILE, DEFAULT_INVENTORY);
+} else {
+  // Merge NEW default items only (never overwrite existing stock / custom items)
+  try {
+    const existing = JSON.parse(fs.readFileSync(INVENTORY_FILE, 'utf8')) || [];
+    const ids = new Set(existing.map(i => i.id));
+    let added = 0;
+    for (const item of DEFAULT_INVENTORY) {
+      if (!ids.has(item.id)) {
+        existing.push({ ...item });
+        added++;
+      }
+    }
+    if (added > 0) {
+      saveJSON(INVENTORY_FILE, existing);
+      console.log('Merged', added, 'new default inventory item(s) without touching existing data.');
+    }
+  } catch (e) {
+    console.error('Inventory merge skipped:', e.message);
+  }
 }
 if (!fs.existsSync(TRANSACTIONS_FILE)) {
   saveJSON(TRANSACTIONS_FILE, []);

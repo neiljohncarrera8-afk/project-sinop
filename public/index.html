@@ -146,13 +146,13 @@
 
       <!-- INVENTORY -->
       <section id="tab-inventory" class="section">
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;justify-content:flex-end;">
+          <button class="btn btn-success btn-sm" onclick="openBorrowModal()">+ Borrow</button>
+          <button class="btn btn-warning btn-sm" onclick="openReturnModal()">↩ Return</button>
+        </div>
         <div class="panel">
           <div class="panel-header">
-            <h3>ICT Equipment Inventory</h3>
-            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-              <button class="btn btn-success btn-sm" onclick="openBorrowModal()">+ Borrow</button>
-              <button class="btn btn-warning btn-sm" onclick="openReturnModal()">↩ Return</button>
-            </div>
+            <h3>💻 ICT Equipment</h3>
           </div>
           <div style="overflow-x:auto;">
             <table>
@@ -166,7 +166,27 @@
                   <th style="text-align:center;">Action</th>
                 </tr>
               </thead>
-              <tbody id="invBody"><tr><td colspan="8" class="empty-state">Loading...</td></tr></tbody>
+              <tbody id="invBodyIct"><tr><td colspan="8" class="empty-state">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:1.25rem;">
+          <div class="panel-header">
+            <h3>🧹 Cleaning Materials</h3>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Item Name</th><th>Category</th>
+                  <th style="text-align:center;">Total</th>
+                  <th style="text-align:center;">Available</th>
+                  <th style="text-align:center;">Borrowed</th>
+                  <th>Location</th>
+                  <th style="text-align:center;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="invBodyClean"><tr><td colspan="8" class="empty-state">Loading...</td></tr></tbody>
             </table>
           </div>
         </div>

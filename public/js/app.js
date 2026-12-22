@@ -105,8 +105,11 @@ async function loadData() {
     setTimeout(bindSpotlights, 50);
   } catch (e) {
     console.error(e);
-    document.getElementById('invBody').innerHTML =
-      '<tr><td colspan="8" class="empty-state" style="color:#dc2626;">Failed to load. Is server running?</td></tr>';
+    const errRow = '<tr><td colspan="8" class="empty-state" style="color:#dc2626;">Failed to load. Is server running?</td></tr>';
+    ['invBodyIct','invBodyClean','invBody'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = errRow;
+    });
   }
 }
 function refreshAll() { loadData(); }
@@ -317,32 +320,63 @@ function updateCharts() {
   });
 }
 
+function inventoryRowHtml(item) {
+  const tot = Number(item.total) || 0;
+  const avail = Number(item.available) || 0;
+  const borrowed = tot - avail;
+  let color = '#059669';
+  if (avail === 0) color = '#dc2626';
+  else if (avail <= 2) color = '#d97706';
+  return `<tr>
+    <td class="font-mono">${item.id}</td>
+    <td style="font-weight:500;">${item.name}</td>
+    <td><span class="badge badge-slate">${item.category || '—'}</span></td>
+    <td style="text-align:center;">${tot}</td>
+    <td style="text-align:center;font-weight:700;color:${color};">${avail}</td>
+    <td style="text-align:center;">${borrowed}</td>
+    <td style="font-size:0.8rem;color:#64748b;">${item.location || '—'}</td>
+    <td style="text-align:center;">
+      <button class="btn btn-success btn-sm" onclick="openBorrowModal('${item.id}')" ${avail === 0 ? 'disabled' : ''}>Borrow</button>
+    </td>
+  </tr>`;
+}
+
+function isCleaningItem(item) {
+  const cat = (item.category || '').toLowerCase();
+  const id = (item.id || '').toUpperCase();
+  return cat === 'cleaning' || id.startsWith('CLN-');
+}
+
 function renderInventoryTable() {
-  const tbody = document.getElementById('invBody');
+  const ictBody = document.getElementById('invBodyIct');
+  const cleanBody = document.getElementById('invBodyClean');
+  // fallback if old single table still present
+  const legacy = document.getElementById('invBody');
+
   if (!inventory.length) {
-    tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No items yet. Add via Admin.</td></tr>';
+    const empty = '<tr><td colspan="8" class="empty-state">No items yet. Add via Admin.</td></tr>';
+    if (ictBody) ictBody.innerHTML = empty;
+    if (cleanBody) cleanBody.innerHTML = empty;
+    if (legacy) legacy.innerHTML = empty;
     return;
   }
-  tbody.innerHTML = inventory.map(item => {
-    const tot = Number(item.total) || 0;
-    const avail = Number(item.available) || 0;
-    const borrowed = tot - avail;
-    let color = '#059669';
-    if (avail === 0) color = '#dc2626';
-    else if (avail <= 2) color = '#d97706';
-    return `<tr>
-      <td class="font-mono">${item.id}</td>
-      <td style="font-weight:500;">${item.name}</td>
-      <td><span class="badge badge-slate">${item.category}</span></td>
-      <td style="text-align:center;">${tot}</td>
-      <td style="text-align:center;font-weight:700;color:${color};">${avail}</td>
-      <td style="text-align:center;">${borrowed}</td>
-      <td style="font-size:0.8rem;color:#64748b;">${item.location || '—'}</td>
-      <td style="text-align:center;">
-        <button class="btn btn-success btn-sm" onclick="openBorrowModal('${item.id}')" ${avail === 0 ? 'disabled' : ''}>Borrow</button>
-      </td>
-    </tr>`;
-  }).join('');
+
+  const cleaning = inventory.filter(isCleaningItem);
+  const ict = inventory.filter(i => !isCleaningItem(i));
+
+  if (ictBody) {
+    ictBody.innerHTML = ict.length
+      ? ict.map(inventoryRowHtml).join('')
+      : '<tr><td colspan="8" class="empty-state">No ICT equipment yet.</td></tr>';
+  }
+  if (cleanBody) {
+    cleanBody.innerHTML = cleaning.length
+      ? cleaning.map(inventoryRowHtml).join('')
+      : '<tr><td colspan="8" class="empty-state">No cleaning materials yet.</td></tr>';
+  }
+  if (legacy && !ictBody) {
+    legacy.innerHTML = inventory.map(inventoryRowHtml).join('');
+  }
 }
 
 function renderDashboardTx() {

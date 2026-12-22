@@ -68,24 +68,31 @@
       <section id="tab-dashboard" class="section active">
         <div class="summary-grid">
           <div class="summary-card">
-            <div class="icon" style="background:#dbeafe;color:#1e40af;">📦</div>
-            <div class="label">Total Items</div>
-            <div class="value" style="color:#1e40af;" id="sumTotal">—</div>
-            <div class="sub">All ICT equipment</div>
+            <div class="icon" style="background:#dbeafe;color:#1e40af;">💻</div>
+            <div class="label">ICT Equipment</div>
+            <div class="value" style="color:#1e40af;" id="sumIctTotal">—</div>
+            <div class="sub">Total ICT items only</div>
             <div class="accent" style="background:#2563eb;"></div>
+          </div>
+          <div class="summary-card">
+            <div class="icon" style="background:#ecfdf5;color:#047857;">🧹</div>
+            <div class="label">Cleaning Materials</div>
+            <div class="value" style="color:#047857;" id="sumClnTotal">—</div>
+            <div class="sub">Total cleaning items only</div>
+            <div class="accent" style="background:#10b981;"></div>
           </div>
           <div class="summary-card">
             <div class="icon" style="background:#d1fae5;color:#065f46;">✓</div>
             <div class="label">Available</div>
             <div class="value" style="color:#059669;" id="sumAvailable">—</div>
-            <div class="sub">Ready to borrow</div>
+            <div class="sub">Ready to borrow (all)</div>
             <div class="accent" style="background:#059669;"></div>
           </div>
           <div class="summary-card">
             <div class="icon" style="background:#fef3c7;color:#92400e;">↗</div>
             <div class="label">Borrowed</div>
             <div class="value" style="color:#d97706;" id="sumBorrowed">—</div>
-            <div class="sub">Currently out</div>
+            <div class="sub">Currently out (all)</div>
             <div class="accent" style="background:#d97706;"></div>
           </div>
           <div class="summary-card">
@@ -109,7 +116,7 @@
             <div class="chart-wrap"><canvas id="chartPie"></canvas></div>
           </div>
           <div class="chart-card">
-            <h3>Items by Category</h3>
+            <h3>Items by Category (ICT groups + each Cleaning item)</h3>
             <div class="chart-wrap"><canvas id="chartBar"></canvas></div>
           </div>
         </div>
@@ -320,7 +327,16 @@
               </div>
               <div class="form-group">
                 <label>Category</label>
-                <input type="text" id="itemCategory" value="Tablet">
+                <select id="itemCategory">
+                  <option value="Tablet">Tablet</option>
+                  <option value="Laptop">Laptop</option>
+                  <option value="Projector">Projector</option>
+                  <option value="Audio">Audio</option>
+                  <option value="Camera">Camera</option>
+                  <option value="Accessory">Accessory</option>
+                  <option value="Cleaning">Cleaning</option>
+                  <option value="Other">Other</option>
+                </select>
               </div>
               <div class="form-group">
                 <label>Total Quantity *</label>

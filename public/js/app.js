@@ -115,17 +115,27 @@ async function loadData() {
 function refreshAll() { loadData(); }
 
 function updateSummary() {
-  const total = inventory.reduce((s, i) => s + (Number(i.total) || 0), 0);
-  const available = inventory.reduce((s, i) => s + (Number(i.available) || 0), 0);
-  document.getElementById('sumTotal').textContent = total;
-  document.getElementById('sumAvailable').textContent = available;
-  document.getElementById('sumBorrowed').textContent = total - available;
-  document.getElementById('sumActive').textContent =
-    transactions.filter(t => t.type === 'BORROW' && t.status === 'ACTIVE').length;
-  const mEl = document.getElementById('sumMaint');
-  if (mEl) {
-    mEl.textContent = (maintenance || []).filter(r => r.status === 'OPEN').length;
-  }
+  const isCln = (i) => {
+    const cat = (i.category || '').toLowerCase();
+    const id = (i.id || '').toUpperCase();
+    return cat === 'cleaning' || id.startsWith('CLN-');
+  };
+  const ict = inventory.filter(i => !isCln(i));
+  const cln = inventory.filter(isCln);
+
+  const ictTotal = ict.reduce((s, i) => s + (Number(i.total) || 0), 0);
+  const clnTotal = cln.reduce((s, i) => s + (Number(i.total) || 0), 0);
+  const allAvail = inventory.reduce((s, i) => s + (Number(i.available) || 0), 0);
+  const allTotal = inventory.reduce((s, i) => s + (Number(i.total) || 0), 0);
+
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  set('sumIctTotal', ictTotal);
+  set('sumClnTotal', clnTotal);
+  set('sumTotal', ictTotal);
+  set('sumAvailable', allAvail);
+  set('sumBorrowed', allTotal - allAvail);
+  set('sumActive', transactions.filter(t => t.type === 'BORROW' && t.status === 'ACTIVE').length);
+  set('sumMaint', (maintenance || []).filter(r => r.status === 'OPEN').length);
 }
 
 function makeGradient(ctx, colors, x0, y0, x1, y1) {
@@ -230,13 +240,24 @@ function updateCharts() {
     }]
   });
 
-  // ----- BAR (gradient columns + depth) -----
+  // ----- BAR: ICT by category + each Cleaning item named -----
   const categories = {};
   inventory.forEach(item => {
-    const cat = item.category || 'Other';
-    if (!categories[cat]) categories[cat] = { total: 0, available: 0 };
-    categories[cat].total += Number(item.total) || 0;
-    categories[cat].available += Number(item.available) || 0;
+    const cat = (item.category || 'Other').trim();
+    const id = (item.id || '').toUpperCase();
+    const isCleaning = cat.toLowerCase() === 'cleaning' || id.startsWith('CLN-');
+    // Cleaning = specific item name; ICT = category group
+    let key;
+    if (isCleaning) {
+      key = (item.name || id || 'Cleaning item').trim();
+      // short label for chart
+      if (key.length > 22) key = key.slice(0, 20) + '…';
+    } else {
+      key = cat || 'Other';
+    }
+    if (!categories[key]) categories[key] = { total: 0, available: 0 };
+    categories[key].total += Number(item.total) || 0;
+    categories[key].available += Number(item.available) || 0;
   });
   const catLabels = Object.keys(categories);
   const barCanvas = document.getElementById('chartBar');
@@ -258,7 +279,7 @@ function updateCharts() {
           backgroundColor: blueGrad,
           borderRadius: { topLeft: 10, topRight: 10, bottomLeft: 4, bottomRight: 4 },
           borderSkipped: false,
-          maxBarThickness: 36,
+          maxBarThickness: 28,
           barPercentage: 0.75,
           categoryPercentage: 0.7
         },
@@ -268,7 +289,7 @@ function updateCharts() {
           backgroundColor: greenBarGrad,
           borderRadius: { topLeft: 10, topRight: 10, bottomLeft: 4, bottomRight: 4 },
           borderSkipped: false,
-          maxBarThickness: 36,
+          maxBarThickness: 28,
           barPercentage: 0.75,
           categoryPercentage: 0.7
         }
@@ -306,7 +327,13 @@ function updateCharts() {
           border: { display: false }
         },
         x: {
-          ticks: { color: tickColor, font: { family: 'Manrope', size: 11, weight: '600' } },
+          ticks: {
+            color: tickColor,
+            font: { family: 'Manrope', size: 10, weight: '600' },
+            maxRotation: 45,
+            minRotation: 45,
+            autoSkip: false
+          },
           grid: { display: false },
           border: { display: false }
         }

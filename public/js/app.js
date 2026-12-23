@@ -161,8 +161,8 @@ function updateCharts() {
   if (chartPie) chartPie.destroy();
 
   // radial-style fills via linear gradients for faux-3D facets
-  const greenGrad = makeGradient(pieCtx, ['#6ee7b7', '#10b981', '#047857'], 0, 0, 0, 280);
-  const amberGrad = makeGradient(pieCtx, ['#fcd34d', '#f59e0b', '#b45309'], 0, 0, 0, 280);
+  const greenGrad = makeGradient(pieCtx, ['#a7f3d0', '#34d399', '#059669', '#065f46'], 0, 0, 0, 320);
+  const amberGrad = makeGradient(pieCtx, ['#fde68a', '#fbbf24', '#d97706', '#92400e'], 0, 0, 0, 320);
 
   chartPie = new Chart(pieCanvas, {
     type: 'doughnut',
@@ -172,17 +172,18 @@ function updateCharts() {
         data: [available, borrowed],
         backgroundColor: [greenGrad, amberGrad],
         borderColor: borderColor,
-        borderWidth: 4,
-        hoverOffset: 8,
-        hoverBorderWidth: 5,
-        borderRadius: 6,
-        spacing: 3
+        borderWidth: 5,
+        hoverOffset: 10,
+        hoverBorderWidth: 6,
+        borderRadius: 8,
+        spacing: 4
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      cutout: '62%',
+      layout: { padding: 8 },
+      cutout: '58%',
       rotation: -90,
       plugins: {
         legend: {
@@ -227,15 +228,24 @@ function updateCharts() {
         if (!chartArea) return;
         const cx = (chartArea.left + chartArea.right) / 2;
         const cy = (chartArea.top + chartArea.bottom) / 2;
-        const r = Math.min(chartArea.right - chartArea.left, chartArea.bottom - chartArea.top) / 2 * 0.92;
+        const r = Math.min(chartArea.right - chartArea.left, chartArea.bottom - chartArea.top) / 2 * 0.88;
+        // outer soft plate
         ctx.save();
         ctx.beginPath();
-        ctx.arc(cx, cy + 6, r, 0, Math.PI * 2);
-        ctx.shadowColor = isDark ? 'rgba(0,0,0,0.55)' : 'rgba(15,23,42,0.18)';
-        ctx.shadowBlur = 28;
-        ctx.shadowOffsetY = 10;
-        ctx.fillStyle = isDark ? 'rgba(0,0,0,0.25)' : 'rgba(15,23,42,0.06)';
+        ctx.arc(cx, cy + 8, r + 4, 0, Math.PI * 2);
+        ctx.shadowColor = isDark ? 'rgba(0,0,0,0.65)' : 'rgba(15,23,42,0.22)';
+        ctx.shadowBlur = 32;
+        ctx.shadowOffsetY = 12;
+        ctx.fillStyle = isDark ? 'rgba(0,0,0,0.28)' : 'rgba(15,23,42,0.07)';
         ctx.fill();
+        ctx.restore();
+        // inner ring highlight (3D rim)
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy - 2, r * 0.98, 0, Math.PI * 2);
+        ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.55)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
         ctx.restore();
       }
     }]
@@ -264,13 +274,13 @@ function updateCharts() {
   const barCtx2d = barCanvas.getContext('2d');
   if (chartBar) chartBar.destroy();
 
-  // fixed visible area; inner canvas height scales with labels for scroll
+  // match pie card height; scroll if many labels
   const wrap = barCanvas.parentElement;
-  const rowH = 26;
-  const chartH = Math.max(280, catLabels.length * rowH + 48);
+  const rowH = 24;
+  const chartH = Math.max(260, catLabels.length * rowH + 40);
   barCanvas.style.height = chartH + 'px';
   if (wrap) {
-    wrap.style.height = '320px';
+    wrap.style.height = '300px';
   }
 
   const w = barCanvas.parentElement ? barCanvas.parentElement.clientWidth || 400 : 400;

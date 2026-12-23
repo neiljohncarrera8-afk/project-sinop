@@ -4,6 +4,7 @@ let inventory = [];
 let transactions = [];
 let chartPie = null;
 let chartBar = null;
+let chartLine = null;
 let selectedReturnTx = null;
 let maintenance = [];
 
@@ -118,7 +119,7 @@ function updateSummary() {
   const isCln = (i) => {
     const cat = (i.category || '').toLowerCase();
     const id = (i.id || '').toUpperCase();
-    return cat === 'cleaning' || id.startsWith('CLN-');
+    return cat === 'cleaning' || cat.includes('cleaning') || id.startsWith('CLN-');
   };
   const ict = inventory.filter(i => !isCln(i));
   const cln = inventory.filter(isCln);
@@ -240,18 +241,16 @@ function updateCharts() {
     }]
   });
 
-  // ----- BAR: ICT by category + each Cleaning item named -----
+  // ----- BAR (horizontal): ICT by category + each Classroom Cleaning item -----
   const categories = {};
   inventory.forEach(item => {
     const cat = (item.category || 'Other').trim();
     const id = (item.id || '').toUpperCase();
-    const isCleaning = cat.toLowerCase() === 'cleaning' || id.startsWith('CLN-');
-    // Cleaning = specific item name; ICT = category group
+    const isCleaning = cat.toLowerCase().includes('cleaning') || id.startsWith('CLN-');
     let key;
     if (isCleaning) {
       key = (item.name || id || 'Cleaning item').trim();
-      // short label for chart
-      if (key.length > 22) key = key.slice(0, 20) + '…';
+      if (key.length > 28) key = key.slice(0, 26) + '…';
     } else {
       key = cat || 'Other';
     }
@@ -261,12 +260,20 @@ function updateCharts() {
   });
   const catLabels = Object.keys(categories);
   const barCanvas = document.getElementById('chartBar');
+  if (!barCanvas) return;
   const barCtx2d = barCanvas.getContext('2d');
   if (chartBar) chartBar.destroy();
 
-  const h = barCanvas.parentElement ? barCanvas.parentElement.clientHeight || 250 : 250;
-  const blueGrad = makeGradient(barCtx2d, isDark ? ['#60a5fa', '#3b82f6', '#1d4ed8'] : ['#93c5fd', '#3b82f6', '#1d4ed8'], 0, 0, 0, h);
-  const greenBarGrad = makeGradient(barCtx2d, isDark ? ['#34d399', '#10b981', '#047857'] : ['#6ee7b7', '#10b981', '#059669'], 0, 0, 0, h);
+  // taller chart when many labels
+  const wrap = barCanvas.parentElement;
+  if (wrap) {
+    const needed = Math.max(260, catLabels.length * 28 + 60);
+    wrap.style.height = needed + 'px';
+  }
+
+  const w = barCanvas.parentElement ? barCanvas.parentElement.clientWidth || 400 : 400;
+  const blueGrad = makeGradient(barCtx2d, isDark ? ['#60a5fa', '#3b82f6', '#1d4ed8'] : ['#93c5fd', '#3b82f6', '#1d4ed8'], 0, 0, w, 0);
+  const greenBarGrad = makeGradient(barCtx2d, isDark ? ['#34d399', '#10b981', '#047857'] : ['#6ee7b7', '#10b981', '#059669'], 0, 0, w, 0);
 
   chartBar = new Chart(barCanvas, {
     type: 'bar',
@@ -277,32 +284,33 @@ function updateCharts() {
           label: 'Total',
           data: catLabels.map(c => categories[c].total),
           backgroundColor: blueGrad,
-          borderRadius: { topLeft: 10, topRight: 10, bottomLeft: 4, bottomRight: 4 },
+          borderRadius: 6,
           borderSkipped: false,
-          maxBarThickness: 28,
-          barPercentage: 0.75,
-          categoryPercentage: 0.7
+          maxBarThickness: 18,
+          barPercentage: 0.85,
+          categoryPercentage: 0.8
         },
         {
           label: 'Available',
           data: catLabels.map(c => categories[c].available),
           backgroundColor: greenBarGrad,
-          borderRadius: { topLeft: 10, topRight: 10, bottomLeft: 4, bottomRight: 4 },
+          borderRadius: 6,
           borderSkipped: false,
-          maxBarThickness: 28,
-          barPercentage: 0.75,
-          categoryPercentage: 0.7
+          maxBarThickness: 18,
+          barPercentage: 0.85,
+          categoryPercentage: 0.8
         }
       ]
     },
     options: {
+      indexAxis: 'y',
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
         legend: {
           position: 'bottom',
           labels: {
-            padding: 18,
+            padding: 14,
             usePointStyle: true,
             pointStyle: 'rectRounded',
             color: legendColor,
@@ -320,18 +328,16 @@ function updateCharts() {
         }
       },
       scales: {
-        y: {
+        x: {
           beginAtZero: true,
           ticks: { stepSize: 1, color: tickColor, font: { family: 'Manrope', size: 11 } },
           grid: { color: gridColor, drawBorder: false },
           border: { display: false }
         },
-        x: {
+        y: {
           ticks: {
             color: tickColor,
-            font: { family: 'Manrope', size: 10, weight: '600' },
-            maxRotation: 45,
-            minRotation: 45,
+            font: { family: 'Manrope', size: 11, weight: '600' },
             autoSkip: false
           },
           grid: { display: false },
@@ -339,12 +345,118 @@ function updateCharts() {
         }
       },
       animation: {
-        duration: 900,
-        easing: 'easeOutQuart',
-        delay: (ctx) => ctx.dataIndex * 60
+        duration: 800,
+        easing: 'easeOutQuart'
       }
     }
   });
+
+  // ----- LINE: borrow / return activity (last 14 days) -----
+  const lineCanvas = document.getElementById('chartLine');
+  if (lineCanvas) {
+    const days = [];
+    const borrowCounts = [];
+    const returnCounts = [];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      days.push(d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }));
+      const dayStart = d.getTime();
+      const dayEnd = dayStart + 86400000;
+      let b = 0, r = 0;
+      (transactions || []).forEach(tx => {
+        const t = new Date(tx.timestamp).getTime();
+        if (t >= dayStart && t < dayEnd) {
+          if (tx.type === 'BORROW') b += Number(tx.quantity) || 1;
+          if (tx.type === 'RETURN') r += Number(tx.quantity) || 1;
+        }
+        if (tx.returnTimestamp) {
+          const rt = new Date(tx.returnTimestamp).getTime();
+          if (rt >= dayStart && rt < dayEnd) r += Number(tx.quantity) || 1;
+        }
+      });
+      borrowCounts.push(b);
+      returnCounts.push(r);
+    }
+    if (chartLine) chartLine.destroy();
+    const lineCtx = lineCanvas.getContext('2d');
+    const blueFill = makeGradient(lineCtx, isDark ? ['rgba(96,165,250,0.35)', 'rgba(37,99,235,0.05)'] : ['rgba(59,130,246,0.25)', 'rgba(59,130,246,0.02)'], 0, 0, 0, 220);
+    const greenFill = makeGradient(lineCtx, isDark ? ['rgba(52,211,153,0.35)', 'rgba(16,185,129,0.05)'] : ['rgba(16,185,129,0.25)', 'rgba(16,185,129,0.02)'], 0, 0, 0, 220);
+    chartLine = new Chart(lineCanvas, {
+      type: 'line',
+      data: {
+        labels: days,
+        datasets: [
+          {
+            label: 'Borrowed',
+            data: borrowCounts,
+            borderColor: '#3b82f6',
+            backgroundColor: blueFill,
+            fill: true,
+            tension: 0.35,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#3b82f6',
+            borderWidth: 2.5
+          },
+          {
+            label: 'Returned',
+            data: returnCounts,
+            borderColor: '#10b981',
+            backgroundColor: greenFill,
+            fill: true,
+            tension: 0.35,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#10b981',
+            borderWidth: 2.5
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              padding: 16,
+              usePointStyle: true,
+              pointStyle: 'circle',
+              color: legendColor,
+              font: { family: 'Manrope', size: 12, weight: '600' }
+            }
+          },
+          tooltip: {
+            backgroundColor: isDark ? 'rgba(15,23,42,0.95)' : 'rgba(255,255,255,0.96)',
+            titleColor: isDark ? '#f1f5f9' : '#0f172a',
+            bodyColor: isDark ? '#cbd5e1' : '#334155',
+            borderColor: isDark ? 'rgba(148,163,184,0.2)' : 'rgba(15,23,42,0.08)',
+            borderWidth: 1,
+            padding: 12,
+            cornerRadius: 10
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { stepSize: 1, color: tickColor, font: { family: 'Manrope', size: 11 } },
+            grid: { color: gridColor, drawBorder: false },
+            border: { display: false }
+          },
+          x: {
+            ticks: { color: tickColor, font: { family: 'Manrope', size: 10, weight: '600' }, maxRotation: 0 },
+            grid: { display: false },
+            border: { display: false }
+          }
+        },
+        animation: { duration: 900, easing: 'easeOutQuart' }
+      }
+    });
+  }
 }
 
 function inventoryRowHtml(item) {
@@ -371,7 +483,7 @@ function inventoryRowHtml(item) {
 function isCleaningItem(item) {
   const cat = (item.category || '').toLowerCase();
   const id = (item.id || '').toUpperCase();
-  return cat === 'cleaning' || id.startsWith('CLN-');
+  return cat === 'cleaning' || cat.includes('cleaning') || id.startsWith('CLN-');
 }
 
 function renderInventoryTable() {

@@ -76,9 +76,9 @@
           </div>
           <div class="summary-card">
             <div class="icon" style="background:#ecfdf5;color:#047857;">🧹</div>
-            <div class="label">Cleaning Materials</div>
+            <div class="label">Classroom Cleaning Materials</div>
             <div class="value" style="color:#047857;" id="sumClnTotal">—</div>
-            <div class="sub">Total cleaning items only</div>
+            <div class="sub">Classroom cleaning supplies only</div>
             <div class="accent" style="background:#10b981;"></div>
           </div>
           <div class="summary-card">
@@ -116,9 +116,13 @@
             <div class="chart-wrap"><canvas id="chartPie"></canvas></div>
           </div>
           <div class="chart-card">
-            <h3>Items by Category (ICT groups + each Cleaning item)</h3>
+            <h3>Stock by Item / Category</h3>
             <div class="chart-wrap"><canvas id="chartBar"></canvas></div>
           </div>
+        </div>
+        <div class="panel" style="margin-top:1.25rem;">
+          <div class="panel-header"><h3>Borrow &amp; Return Activity (Last 14 Days)</h3></div>
+          <div class="chart-wrap" style="height:280px;padding:1rem 1.25rem 1.25rem;"><canvas id="chartLine"></canvas></div>
         </div>
         <div class="panel">
           <div class="panel-header"><h3>Recent Transactions</h3></div>
@@ -179,7 +183,7 @@
         </div>
         <div class="panel" style="margin-top:1.25rem;">
           <div class="panel-header">
-            <h3>🧹 Cleaning Materials</h3>
+            <h3>🧹 Classroom Cleaning Materials</h3>
           </div>
           <div style="overflow-x:auto;">
             <table>
@@ -334,7 +338,7 @@
                   <option value="Audio">Audio</option>
                   <option value="Camera">Camera</option>
                   <option value="Accessory">Accessory</option>
-                  <option value="Cleaning">Cleaning</option>
+                  <option value="Classroom Cleaning Materials">Classroom Cleaning Materials</option>
                   <option value="Other">Other</option>
                 </select>
               </div>

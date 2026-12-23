@@ -18,19 +18,38 @@ async function loadData() {
   }
 }
 
+function isCleaningItem(item) {
+  const cat = (item.category || '').toLowerCase();
+  const id = (item.id || '').toUpperCase();
+  return cat === 'cleaning' || cat.includes('cleaning') || id.startsWith('CLN-');
+}
+
 function populateBorrowSelect() {
   const sel = document.getElementById('borrowItemId');
   if (!sel) return;
   const cur = sel.value;
-  sel.innerHTML = '<option value="">— Select equipment —</option>';
-  inventory
-    .filter(item => item.available > 0)
-    .forEach(item => {
+  sel.innerHTML = '<option value="">— Select item —</option>';
+
+  const available = inventory.filter(item => (Number(item.available) || 0) > 0);
+  const ict = available.filter(i => !isCleaningItem(i));
+  const cln = available.filter(isCleaningItem);
+
+  function addGroup(label, list) {
+    if (!list.length) return;
+    const og = document.createElement('optgroup');
+    og.label = label;
+    list.forEach(item => {
       const opt = document.createElement('option');
       opt.value = item.id;
       opt.textContent = item.name + ' (' + item.available + ' available)';
-      sel.appendChild(opt);
+      og.appendChild(opt);
     });
+    sel.appendChild(og);
+  }
+
+  addGroup('💻 ICT Equipment', ict);
+  addGroup('🧹 Classroom Cleaning Materials', cln);
+
   if (cur) sel.value = cur;
   updateBorrowHint();
 }

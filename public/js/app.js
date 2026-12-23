@@ -173,7 +173,7 @@ function updateCharts() {
         backgroundColor: [greenGrad, amberGrad],
         borderColor: borderColor,
         borderWidth: 4,
-        hoverOffset: 14,
+        hoverOffset: 8,
         hoverBorderWidth: 5,
         borderRadius: 6,
         spacing: 3
@@ -182,7 +182,7 @@ function updateCharts() {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      cutout: '58%',
+      cutout: '62%',
       rotation: -90,
       plugins: {
         legend: {
@@ -264,11 +264,13 @@ function updateCharts() {
   const barCtx2d = barCanvas.getContext('2d');
   if (chartBar) chartBar.destroy();
 
-  // taller chart when many labels
+  // fixed visible area; inner canvas height scales with labels for scroll
   const wrap = barCanvas.parentElement;
+  const rowH = 26;
+  const chartH = Math.max(280, catLabels.length * rowH + 48);
+  barCanvas.style.height = chartH + 'px';
   if (wrap) {
-    const needed = Math.max(260, catLabels.length * 28 + 60);
-    wrap.style.height = needed + 'px';
+    wrap.style.height = '320px';
   }
 
   const w = barCanvas.parentElement ? barCanvas.parentElement.clientWidth || 400 : 400;

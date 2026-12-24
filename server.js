@@ -389,6 +389,35 @@ async function handleRequest(req, res) {
   }
 
 
+  // API: Delete inventory item
+  if (pathname === '/api/inventory/delete' && method === 'POST') {
+    try {
+      const body = await parseBody(req);
+      const id = (body.id || body.itemId || '').trim();
+      if (!id) return sendJSON(res, 400, { error: 'Item ID required' });
+
+      const inventory = getInventory();
+      const idx = inventory.findIndex(i => i.id === id);
+      if (idx < 0) return sendJSON(res, 404, { error: 'Item not found' });
+
+      const item = inventory[idx];
+      const tot = Number(item.total) || 0;
+      const avail = Number(item.available) || 0;
+      if (tot - avail > 0) {
+        return sendJSON(res, 400, {
+          error: 'Cannot delete: item still has active borrows. Return them first.'
+        });
+      }
+
+      inventory.splice(idx, 1);
+      saveJSON(INVENTORY_FILE, inventory);
+      broadcastUpdate('inventory');
+      return sendJSON(res, 200, { success: true, deleted: id });
+    } catch (e) {
+      return sendJSON(res, 500, { error: e.message });
+    }
+  }
+
   // API: Maintenance reports (room-based)
   if (pathname === '/api/maintenance' && method === 'GET') {
     return sendJSON(res, 200, getMaintenance());

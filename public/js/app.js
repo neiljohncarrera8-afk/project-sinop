@@ -478,18 +478,44 @@ function inventoryRowHtml(item) {
   let color = '#059669';
   if (avail === 0) color = '#dc2626';
   else if (avail <= 2) color = '#d97706';
-  return `<tr>
+  const safeId = String(item.id || '').replace(/'/g, "\\'");
+  return `<tr class="inv-row">
     <td class="font-mono">${item.id}</td>
-    <td style="font-weight:500;">${item.name}</td>
+    <td style="font-weight:600;">${item.name}</td>
     <td><span class="badge badge-slate">${item.category || '—'}</span></td>
     <td style="text-align:center;">${tot}</td>
     <td style="text-align:center;font-weight:700;color:${color};">${avail}</td>
     <td style="text-align:center;">${borrowed}</td>
-    <td style="font-size:0.8rem;color:#64748b;">${item.location || '—'}</td>
-    <td style="text-align:center;">
-      <button class="btn btn-success btn-sm" onclick="openBorrowModal('${item.id}')" ${avail === 0 ? 'disabled' : ''}>Borrow</button>
+    <td style="font-size:0.8rem;color:var(--muted);">${item.location || '—'}</td>
+    <td style="text-align:center;white-space:nowrap;">
+      <div class="row-actions">
+        <button class="btn btn-success btn-sm" onclick="openBorrowModal('${safeId}')" ${avail === 0 ? 'disabled' : ''}>Borrow</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteInventoryItem('${safeId}')" title="Delete item">Delete</button>
+      </div>
     </td>
   </tr>`;
+}
+
+async function deleteInventoryItem(id) {
+  if (!id) return;
+  const item = inventory.find(i => i.id === id);
+  const label = item ? item.name : id;
+  if (!confirm('Delete "' + label + '" (' + id + ')?\n\nThis cannot be undone.')) return;
+  try {
+    const res = await fetch('/api/inventory/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'Failed to delete item');
+      return;
+    }
+    await loadData();
+  } catch (err) {
+    alert('Network error while deleting item');
+  }
 }
 
 function isCleaningItem(item) {

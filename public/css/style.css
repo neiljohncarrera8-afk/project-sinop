@@ -27,7 +27,8 @@
   --sb-text: #c7d2fe;
   --radius: 20px;
   --radius-sm: 14px;
-  --spotlight: rgba(42, 63, 201, 0.12);
+  --spotlight: rgba(99, 130, 255, 0.22);
+  --spotlight-edge: rgba(120, 150, 255, 0.95);
   --glass: rgba(255, 255, 255, 0.72);
   --overlay: rgba(15, 23, 42, 0.5);
 }
@@ -57,7 +58,8 @@
   --sb-accent: #3b5bdb;
   --sb-neon: #818cf8;
   --sb-text: #a5b4fc;
-  --spotlight: rgba(107, 138, 255, 0.1);
+  --spotlight: rgba(129, 160, 255, 0.2);
+  --spotlight-edge: rgba(165, 190, 255, 0.95);
   --glass: rgba(17, 24, 39, 0.8);
   --overlay: rgba(0, 0, 0, 0.65);
 }
@@ -329,6 +331,7 @@ body[data-theme="dark"] {
   --mx: 50%;
   --my: 50%;
 }
+/* Bright edge ring that follows the cursor */
 .summary-card::before,
 .chart-card::before,
 .panel::before {
@@ -336,27 +339,28 @@ body[data-theme="dark"] {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1px;
+  padding: 1.5px;
   background: radial-gradient(
-    600px circle at var(--mx) var(--my),
-    var(--spotlight),
-    transparent 40%
+    220px circle at var(--mx) var(--my),
+    var(--spotlight-edge),
+    rgba(99, 130, 255, 0.35) 25%,
+    transparent 55%
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   opacity: 0;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.25s ease;
   pointer-events: none;
-  z-index: 2;
+  z-index: 3;
 }
 .summary-card:hover::before,
 .chart-card:hover::before,
 .panel:hover::before {
   opacity: 1;
 }
-/* Inner glow wash */
+/* Soft inner wash following cursor */
 .summary-card::after,
 .chart-card::after,
 .panel::after {
@@ -365,12 +369,12 @@ body[data-theme="dark"] {
   inset: 0;
   border-radius: inherit;
   background: radial-gradient(
-    500px circle at var(--mx) var(--my),
+    320px circle at var(--mx) var(--my),
     var(--spotlight),
-    transparent 45%
+    transparent 55%
   );
   opacity: 0;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.25s ease;
   pointer-events: none;
   z-index: 0;
 }
@@ -852,27 +856,7 @@ tr.inv-row:hover {
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
 }
 
-/* Stronger card glow on hover */
-.summary-card {
-  position: relative;
-  overflow: hidden;
-}
-.summary-card::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, transparent 30%, rgba(107,138,255,0.35), transparent 70%);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  pointer-events: none;
-}
-.summary-card:hover::after { opacity: 1; }
+/* mouse edge glow handled in SPOTLIGHT CARDS block */
 
 .summary-card .value {
   letter-spacing: -0.03em;

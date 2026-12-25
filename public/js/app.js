@@ -37,10 +37,21 @@ function bindSpotlights() {
   document.querySelectorAll('.summary-card, .chart-card, .panel').forEach(el => {
     if (el._spotlightBound) return;
     el._spotlightBound = true;
+    let raf = 0;
     el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      const x = e.clientX;
+      const y = e.clientY;
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (x - r.left) + 'px');
+        el.style.setProperty('--my', (y - r.top) + 'px');
+        raf = 0;
+      });
+    });
+    el.addEventListener('pointerleave', () => {
+      el.style.setProperty('--mx', '50%');
+      el.style.setProperty('--my', '50%');
     });
   });
 }
